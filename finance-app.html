@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance AI | Personal Finance Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --void: #0d0818;
+  --onyx: #1a1230;
+  --carbon: #211840;
+  --mist: #3d2b78;
+  --gold: #b57aff;
+  --emerald: #6af0d0;
+  --rose: #ff5fa0;
+  --amber: #f06aee;
+  --accent: #9b59ff;
+  --text: #ede8ff;
+  --text-dim: #9888cc;
+  --glass: rgba(155,89,255,0.07);
+  --glass-border: rgba(180,130,255,0.14);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --input-bg: var(--onyx);
+}
+body.light {
+  --void: #f5f3ff;
+  --onyx: #ffffff;
+  --carbon: #faf9ff;
+  --mist: #e0d6ff;
+  --gold: #7c3aed;
+  --emerald: #059669;
+  --rose: #db2777;
+  --amber: #9333ea;
+  --accent: #8b5cf6;
+  --text: #1f1a3a;
+  --text-dim: #6b5b8e;
+  --glass: rgba(255,255,255,0.9);
+  --glass-border: rgba(124,58,237,0.2);
+  --input-bg: #ffffff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--void);
+  color: var(--text);
+  min-height: 100vh;
+  transition: all 0.3s ease;
+}
+.bg-canvas {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 70% 60% at 15% 15%, rgba(155,89,255,0.18) 0%, transparent 55%),
+              radial-gradient(ellipse 55% 50% at 85% 80%, rgba(224,64,251,0.13) 0%, transparent 50%),
+              var(--void);
+}
+body.light .bg-canvas {
+  background: radial-gradient(ellipse 70% 60% at 15% 15%, rgba(124,58,237,0.08) 0%, transparent 55%),
+              radial-gradient(ellipse 55% 50% at 85% 80%, rgba(139,92,246,0.06) 0%, transparent 50%),
+              #f5f3ff;
+}
+.wrap { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 24px 20px; }
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px; margin-bottom: 32px;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); backdrop-filter: blur(32px);
+  flex-wrap: wrap; gap: 16px;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, #b57aff, #7a40cc);
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.logo-text h1 { font-family: 'Playfair Display', serif; font-size: 24px; }
+.logo-text span { color: var(--gold); }
+.logo-text p { font-size: 10px; color: var(--text-dim); }
+.header-controls { display: flex; gap: 10px; }
+.lang-btn, .theme-btn {
+  padding: 8px 18px; border-radius: 40px; background: transparent;
+  border: 1px solid var(--glass-border); color: var(--text-dim);
+  cursor: pointer; font-size: 13px; font-weight: 500;
+}
+.lang-btn.active { background: linear-gradient(135deg, #b57aff, #7a40cc); color: white; border-color: transparent; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); padding: 20px; backdrop-filter: blur(24px);
+}
+.stat-icon { font-size: 28px; margin-bottom: 12px; }
+.stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+.stat-amount { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin: 8px 0; }
+.income .stat-amount { color: var(--emerald); }
+.expense .stat-amount { color: var(--rose); }
+.savings .stat-amount { color: var(--gold); }
+.loan .stat-amount { color: var(--amber); }
+.income-form { display: flex; gap: 8px; margin-top: 12px; }
+.income-form input { flex: 1; padding: 8px 12px; border-radius: 40px; background: var(--input-bg); border: 1px solid var(--glass-border); color: var(--text); }
+.income-form button { padding: 8px 16px; border-radius: 40px; background: linear-gradient(135deg, #b57aff, #7a40cc); border: none; color: white; cursor: pointer; }
+.panel {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); backdrop-filter: blur(24px);
+  padding: 24px; margin-bottom: 24px;
+}
+.panel-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; justify-content: space-between; }
+.panel-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.panel-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+.input-row { display: grid; gap: 12px; }
+.cols-4 { grid-template-columns: 1fr 1fr 1fr auto; }
+.field input, .field select {
+  width: 100%; padding: 12px 16px; background: var(--input-bg);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-sm);
+  color: var(--text); font-family: 'Inter', sans-serif;
+}
+.btn-gold {
+  background: linear-gradient(135deg, #b57aff, #7a40cc);
+  border: none; padding: 12px 24px; border-radius: var(--radius-sm);
+  color: white; font-weight: 600; cursor: pointer;
+}
+.content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.statement-filter { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.statement-filter select, .statement-filter button {
+  padding: 10px 18px; border-radius: 40px; background: var(--input-bg);
+  border: 1px solid var(--glass-border); color: var(--text); cursor: pointer;
+}
+.statement-filter button { background: linear-gradient(135deg, #b57aff, #7a40cc); color: white; border: none; }
+.statement-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.statement-table th, .statement-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--glass-border); }
+.statement-table th { color: var(--gold); font-size: 12px; text-transform: uppercase; }
+.statement-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.summary-card { background: var(--input-bg); border-radius: var(--radius-sm); padding: 16px; text-align: center; border: 1px solid var(--glass-border); }
+.summary-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+.summary-value { font-family: monospace; font-size: 20px; font-weight: 700; margin-top: 8px; }
+.summary-value.income { color: var(--emerald); }
+.summary-value.expense { color: var(--rose); }
+.expense-item, .loan-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--glass-border); }
+.expense-amount { font-family: monospace; color: var(--rose); font-weight: 600; }
+.loan-remaining { color: var(--amber); font-family: monospace; }
+.progress-bar { height: 4px; background: var(--mist); border-radius: 2px; margin: 8px 0; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--amber)); transition: width 0.3s; }
+.loan-actions { display: flex; gap: 8px; margin-top: 8px; }
+.loan-pay-input { padding: 6px 10px; border-radius: 20px; background: var(--input-bg); border: 1px solid var(--glass-border); color: var(--text); width: 90px; }
+.btn-sm { padding: 6px 12px; border-radius: 20px; border: none; cursor: pointer; font-size: 12px; }
+.btn-emerald { background: rgba(106,240,208,0.2); color: var(--emerald); }
+.btn-rose { background: rgba(255,95,160,0.2); color: var(--rose); }
+.ai-panel {
+  background: linear-gradient(135deg, rgba(155,89,255,0.12), rgba(224,64,251,0.07));
+  border-radius: var(--radius); padding: 24px; margin-top: 24px;
+}
+.ai-badge { display: inline-block; padding: 4px 12px; background: rgba(155,89,255,0.2); border-radius: 20px; font-size: 11px; color: var(--gold); margin-bottom: 12px; }
+.ai-title { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 12px; }
+.ai-text { color: var(--text-dim); line-height: 1.6; }
+.empty-state { text-align: center; padding: 40px; color: var(--text-dim); }
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .content-grid { grid-template-columns: 1fr; }
+  .cols-4 { grid-template-columns: 1fr; }
+  .statement-summary { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body class="dark">
+<div class="bg-canvas"></div>
+<div class="wrap">
+  <div class="header">
+    <div class="logo"><div class="logo-icon">💰</div><div class="logo-text"><h1>Finance <span>AI</span></h1><p>Personal Finance Manager</p></div></div>
+    <div class="header-controls">
+      <button class="lang-btn active" onclick="setLanguage('bn')">🇧🇩 বাংলা</button>
+      <button class="lang-btn" onclick="setLanguage('en')">🇬🇧 English</button>
+      <button class="theme-btn" onclick="toggleTheme()">🌓</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card income"><div class="stat-icon">📈</div><div class="stat-label" id="incomeLabel">মাসিক আয়</div><div class="stat-amount" id="totalIncome">৳ 0</div><div class="income-form"><input type="number" id="editIncome" placeholder="নতুন আয়"><button onclick="updateIncome()" id="updateBtn">আপডেট</button></div></div>
+    <div class="stat-card expense"><div class="stat-icon">💸</div><div class="stat-label" id="expenseLabel">মাসিক খরচ</div><div class="stat-amount" id="totalExpense">৳ 0</div></div>
+    <div class="stat-card savings"><div class="stat-icon">🏆</div><div class="stat-label" id="savingsLabel">মাসিক সেভিংস</div><div class="stat-amount" id="totalSavings">৳ 0</div></div>
+    <div class="stat-card loan"><div class="stat-icon">📋</div><div class="stat-label" id="loanLabel">মোট লোন (বাকি)</div><div class="stat-amount" id="totalLoan">৳ 0</div></div>
+  </div>
+  <div class="panel"><div class="panel-header"><div class="panel-dot" style="background:var(--rose)"></div><div class="panel-title" id="expenseTitle">নতুন খরচ যোগ করুন</div></div>
+    <div class="input-row cols-4"><div class="field"><input type="text" id="expenseDesc" placeholder="কী কিনলেন? / What did you buy?"></div><div class="field"><input type="number" id="expenseAmount" placeholder="টাকা / Amount"></div><div class="field"><select id="expenseCategory"><option value="Food">🍽️ খাবার / Food</option><option value="Rent">🏠 ভাড়া / Rent</option><option value="Transport">🚗 ভ্রমণ / Transport</option><option value="Bills">📞 বিল / Bills</option><option value="Entertainment">🎬 বিনোদন / Entertainment</option><option value="Medical">🏥 চিকিৎসা / Medical</option><option value="Other">📦 অন্যান্য / Other</option></select></div><button class="btn-gold" onclick="addExpense()" id="addExpenseBtn">+ যোগ করুন</button></div>
+  </div>
+  <div class="panel"><div class="panel-header"><div class="panel-dot" style="background:var(--amber)"></div><div class="panel-title" id="loanTitle">নতুন লোন যোগ করুন</div></div>
+    <div class="input-row cols-4"><div class="field"><input type="text" id="loanName" placeholder="লোনের নাম / Loan Name"></div><div class="field"><input type="number" id="loanAmount" placeholder="টাকা / Amount"></div><div class="field"><select id="loanType"><option value="Bank">🏦 ব্যাংক লোন / Bank Loan</option><option value="Personal">👤 ব্যক্তিগত লোন / Personal Loan</option><option value="Friend">🤝 বন্ধুর লোন / Friend Loan</option><option value="Home">🏠 হোম লোন / Home Loan</option></select></div><button class="btn-gold" onclick="addLoan()" id="addLoanBtn">+ লোন যোগ করুন</button></div>
+    <div id="loanList"></div>
+  </div>
+  <div class="panel"><div class="panel-header"><div><div class="panel-dot" style="background:var(--emerald)"></div><div class="panel-title" id="stmtTitle">অ্যাকাউন্ট স্টেটমেন্ট</div></div><div class="statement-filter"><select id="stmtPeriod" onchange="renderStatement()"><option value="today" id="optToday">Today / আজ</option><option value="yesterday" id="optYesterday">Yesterday / গতকাল</option><option value="week" id="optWeek">This Week / এই সপ্তাহ</option><option value="month" id="optMonth">This Month / এই মাস</option><option value="lastmonth" id="optLastMonth">Last Month / গত মাস</option><option value="year" id="optYear">This Year / এই বছর</option><option value="all" id="optAll">All Time / সব সময়</option></select><button onclick="printStatement()" id="printBtn">🖨️ Print / প্রিন্ট</button></div></div>
+    <div class="statement-summary" id="stmtSummary"></div><div style="overflow-x: auto;"><table class="statement-table" id="stmtTable"><thead id="stmtThead"></thead><tbody id="stmtTbody"></tbody> </table></div><div id="stmtEmpty" class="empty-state" style="display: none;"></div>
+  </div>
+  <div class="content-grid"><div class="panel"><div class="panel-header"><div class="panel-dot" style="background:var(--sapphire)"></div><div class="panel-title" id="recentTitle">সাম্প্রতিক খরচ</div></div><div id="expenseList"></div></div><div class="panel"><div class="panel-header"><div class="panel-dot" style="background:var(--emerald)"></div><div class="panel-title" id="chartTitle">ক্যাটাগরি বিশ্লেষণ</div></div><canvas id="expenseChart" height="200"></canvas></div></div>
+  <div class="ai-panel"><div class="ai-badge">🤖 AI INSIGHTS</div><div class="ai-title" id="aiTitle">স্মার্ট আর্থিক বিশ্লেষণ</div><div class="ai-text" id="aiText">খরচ ও লোন যোগ করলে ব্যক্তিগতকৃত পরামর্শ পাবেন।</div></div>
+</div>
+<script>
+let expenses = JSON.parse(localStorage.getItem('fa_expenses') || '[]');
+let loans = JSON.parse(localStorage.getItem('fa_loans') || '[]');
+let income = parseInt(localStorage.getItem('fa_income')) || 60000;
+let lang = 'bn';
+let isDark = true;
+let chart = null;
+const CATS = ['Food','Rent','Transport','Bills','Entertainment','Medical','Other'];
+const COLORS = ['#b57aff','#6af0d0','#ff5fa0','#82c8ff','#f06aee','#ffb347','#8a7acc'];
+const T = {
+  bn: { income:'মাসিক আয়', expense:'মাসিক খরচ', savings:'মাসিক সেভিংস', loan:'মোট লোন (বাকি)', expenseTitle:'নতুন খরচ যোগ করুন', loanTitle:'নতুন লোন যোগ করুন', addExpenseBtn:'+ যোগ করুন', addLoanBtn:'+ লোন যোগ করুন', recent:'সাম্প্রতিক খরচ', chart:'ক্যাটাগরি বিশ্লেষণ', aiTitle:'স্মার্ট আর্থিক বিশ্লেষণ', stmtTitle:'অ্যাকাউন্ট স্টেটমেন্ট', noExp:'কোনো খরচ যোগ করা হয়নি', noLoan:'কোনো লোন যোগ করা হয়নি', noData:'কোনো লেনদেন নেই', paid:'পরিশোধিত', rem:'বাকি', payNow:'টাকা দিন', del:'মুছুন', updateBtn:'আপডেট', incPlaceholder:'নতুন আয়...', catNames:['খাবার','ভাড়া','ভ্রমণ','বিল','বিনোদন','চিকিৎসা','অন্যান্য'], typeNames:{ Bank:'ব্যাংক লোন', Personal:'ব্যক্তিগত লোন', Friend:'বন্ধুর লোন', Home:'হোম লোন' }, stmtLabels:{ date:'তারিখ', description:'বিবরণ', type:'ধরন', amount:'পরিমাণ', totalTxns:'মোট লেনদেন', totalExpense:'মোট খরচ', netBalance:'নেট ব্যালেন্স' }, toastExpAdded:'✓ খরচ যোগ হয়েছে', toastLoanAdded:'✓ লোন যোগ হয়েছে', toastPayment:'✓ পেমেন্ট হয়েছে', toastIncomeUpdated:'✓ আয় আপডেট হয়েছে', toastDeleted:'মুছে ফেলা হয়েছে', errExpFields:'বিবরণ ও টাকা দিন', errLoanFields:'লোনের নাম ও টাকা দিন', errOverpay:'বাকি টাকার চেয়ে বেশি দিতে পারবেন না', errPayAmt:'টাকার পরিমাণ দিন' },
+  en: { income:'Monthly Income', expense:'Monthly Expense', savings:'Monthly Savings', loan:'Total Loan (Remaining)', expenseTitle:'Add New Expense', loanTitle:'Add New Loan', addExpenseBtn:'+ Add', addLoanBtn:'+ Add Loan', recent:'Recent Expenses', chart:'Category Analysis', aiTitle:'Smart Financial Analysis', stmtTitle:'Account Statement', noExp:'No expenses added yet', noLoan:'No loans added yet', noData:'No transactions found', paid:'Paid', rem:'Remaining', payNow:'Pay Amount', del:'Delete', updateBtn:'Update', incPlaceholder:'New income...', catNames:['Food','Rent','Transport','Bills','Entertainment','Medical','Other'], typeNames:{ Bank:'Bank Loan', Personal:'Personal Loan', Friend:'Friend Loan', Home:'Home Loan' }, stmtLabels:{ date:'Date', description:'Description', type:'Type', amount:'Amount', totalTxns:'Total Transactions', totalExpense:'Total Expense', netBalance:'Net Balance' }, toastExpAdded:'✓ Expense added', toastLoanAdded:'✓ Loan added', toastPayment:'✓ Payment recorded', toastIncomeUpdated:'✓ Income updated', toastDeleted:'Deleted', errExpFields:'Enter description and amount', errLoanFields:'Enter loan name and amount', errOverpay:'Cannot pay more than remaining', errPayAmt:'Enter payment amount' }
+};
+function fmt(n) { return '৳ ' + Math.abs(n).toLocaleString('en-IN'); }
+function fmtDate(iso) { let d = new Date(iso); let months = lang === 'bn' ? ['জানু','ফেব','মার্চ','এপ্রি','মে','জুন','জুলা','আগ','সেপ','অক্টো','নভে','ডিসে'] : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`; }
+function toast(msg) { alert(msg); }
+function toggleTheme() { isDark = !isDark; document.body.className = isDark ? 'dark' : 'light'; if (chart) renderChart(); }
+function setLanguage(l) { lang = l; document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active')); event.target.classList.add('active'); updateUI(); renderStatement(); }
+function updateIncome() { let v = parseInt(document.getElementById('editIncome').value); if (v > 0) { income = v; localStorage.setItem('fa_income', income); updateUI(); toast(T[lang].toastIncomeUpdated); } }
+function addExpense() { let desc = document.getElementById('expenseDesc').value.trim(); let amt = parseFloat(document.getElementById('expenseAmount').value); let cat = document.getElementById('expenseCategory').value.split(' ')[0]; if (!desc || !amt) { toast(T[lang].errExpFields); return; } expenses.unshift({ id: Date.now(), desc, amt, cat, date: new Date().toISOString() }); localStorage.setItem('fa_expenses', JSON.stringify(expenses)); document.getElementById('expenseDesc').value = ''; document.getElementById('expenseAmount').value = ''; updateUI(); renderStatement(); toast(T[lang].toastExpAdded); }
+function addLoan() { let name = document.getElementById('loanName').value.trim(); let amt = parseFloat(document.getElementById('loanAmount').value); let type = document.getElementById('loanType').value; if (!name || !amt) { toast(T[lang].errLoanFields); return; } loans.push({ id: Date.now(), name, amt, remaining: amt, type, payments: [], date: new Date().toISOString() }); localStorage.setItem('fa_loans', JSON.stringify(loans)); document.getElementById('loanName').value = ''; document.getElementById('loanAmount').value = ''; updateUI(); renderStatement(); toast(T[lang].toastLoanAdded); }
+function makePayment(id) { let input = document.getElementById('pay_' + id); let v = parseFloat(input.value); let loan = loans.find(l => l.id === id); if (!v || v <= 0) { toast(T[lang].errPayAmt); return; } if (v > loan.remaining) { toast(T[lang].errOverpay); return; } loan.remaining -= v; loan.payments.push({ amt: v, date: new Date().toISOString() }); localStorage.setItem('fa_loans', JSON.stringify(loans)); input.value = ''; updateUI(); renderStatement(); toast(T[lang].toastPayment); }
+function deleteLoan(id) { loans = loans.filter(l => l.id !== id); localStorage.setItem('fa_loans', JSON.stringify(loans)); updateUI(); renderStatement(); toast(T[lang].toastDeleted); }
+function getDateRange(period) { let now = new Date(); let start = new Date(); let end = new Date(); if (period === 'today') { start.setHours(0,0,0,0); end.setHours(23,59,59,999); } else if (period === 'yesterday') { start.setDate(now.getDate() - 1); start.setHours(0,0,0,0); end.setDate(now.getDate() - 1); end.setHours(23,59,59,999); } else if (period === 'week') { start.setDate(now.getDate() - now.getDay()); start.setHours(0,0,0,0); end.setHours(23,59,59,999); } else if (period === 'month') { start.setDate(1); start.setHours(0,0,0,0); end.setHours(23,59,59,999); } else if (period === 'lastmonth') { start.setMonth(now.getMonth() - 1); start.setDate(1); start.setHours(0,0,0,0); end.setMonth(now.getMonth()); end.setDate(0); end.setHours(23,59,59,999); } else if (period === 'year') { start.setMonth(0,1); start.setHours(0,0,0,0); end.setMonth(11,31); end.setHours(23,59,59,999); } else { start = new Date(0); end = new Date(9999,0); } return { start, end }; }
+function renderStatement() { let period = document.getElementById('stmtPeriod').value; let { start, end } = getDateRange(period); let txns = []; expenses.forEach(e => { let d = new Date(e.date); if (d >= start && d <= end) { txns.push({ date: d, type: 'expense', desc: e.desc, cat: e.cat, amt: e.amt }); } }); loans.forEach(l => { l.payments.forEach(p => { let d = new Date(p.date); if (d >= start && d <= end) { txns.push({ date: d, type: 'payment', desc: l.name, cat: l.type, amt: p.amt }); } }); }); txns.sort((a,b) => b.date - a.date); let totalExpense = txns.filter(t => t.type === 'expense').reduce((s,t) => s + t.amt, 0); let totalPayment = txns.filter(t => t.type === 'payment').reduce((s,t) => s + t.amt, 0); let netBalance = income - totalExpense - totalPayment; document.getElementById('stmtSummary').innerHTML = `<div class="summary-card"><div class="summary-label">${T[lang].stmtLabels.totalTxns}</div><div class="summary-value">${txns.length}</div></div><div class="summary-card"><div class="summary-label">${T[lang].stmtLabels.totalExpense}</div><div class="summary-value expense">${fmt(totalExpense)}</div></div><div class="summary-card"><div class="summary-label">${T[lang].stmtLabels.netBalance}</div><div class="summary-value ${netBalance >= 0 ? 'income' : 'expense'}">${fmt(Math.abs(netBalance))}</div></div>`; if (txns.length === 0) { document.getElementById('stmtEmpty').style.display = 'block'; document.getElementById('stmtEmpty').innerHTML = T[lang].noData; document.getElementById('stmtTable').style.display = 'none'; return; } document.getElementById('stmtEmpty').style.display = 'none'; document.getElementById('stmtTable').style.display = 'table'; document.getElementById('stmtThead').innerHTML = `<tr><th>${T[lang].stmtLabels.date}</th><th>${T[lang].stmtLabels.description}</th><th>${T[lang].stmtLabels.type}</th><th style="text-align:right">${T[lang].stmtLabels.amount}</th></tr>`; let rows = ''; txns.forEach(t => { let typeName = t.type === 'expense' ? (lang === 'bn' ? 'খরচ' : 'Expense') : (lang === 'bn' ? 'পেমেন্ট' : 'Payment'); rows += `<tr><td>${fmtDate(t.date.toISOString())}</td><td>${t.desc} <span style="font-size:10px;color:var(--text-dim)">${t.cat}</span></td><td>${typeName}</td><td style="text-align:right">${t.type === 'expense' ? '-' : '+'} ${fmt(t.amt)}</td></tr>`; }); document.getElementById('stmtTbody').innerHTML = rows; }
+function printStatement() { let period = document.getElementById('stmtPeriod').value; let periodText = document.getElementById(`opt${period.charAt(0).toUpperCase() + period.slice(1)}`).innerText; let w = window.open('', '_blank'); w.document.write(`<html><head><title>Statement</title><style>body{font-family:sans-serif;padding:40px;}table{width:100%;border-collapse:collapse;}th,td{padding:10px;border-bottom:1px solid #ddd;}</style></head><body><h2>Finance Statement - ${periodText}</h2>${document.querySelector('.statement-summary').innerHTML}${document.getElementById('stmtTable').outerHTML}</body></html>`); w.document.close(); w.print(); }
+function renderChart() { let totals = CATS.map(c => expenses.filter(e => e.cat === c).reduce((s, e) => s + e.amt, 0)); if (chart) chart.destroy(); let ctx = document.getElementById('expenseChart').getContext('2d'); chart = new Chart(ctx, { type: 'doughnut', data: { labels: T[lang].catNames, datasets: [{ data: totals, backgroundColor: COLORS, borderWidth: 0 }] }, options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: isDark ? '#8a8a9e' : '#6b6450' } } } } }); }
+function renderAI() { let totalExp = expenses.reduce((s, e) => s + e.amt, 0); let totalLoan = loans.reduce((s, l) => s + l.remaining, 0); let savings = income - totalExp; let html = ''; if (totalLoan > 0) { let monthly = Math.ceil(totalLoan / 12); html = lang === 'bn' ? `📊 আপনার বাকি লোন ${fmt(totalLoan)}। মাসে ${fmt(monthly)} করে দিলে ১২ মাসে শেষ হবে।` : `📊 Your remaining loan is ${fmt(totalLoan)}. Paying ${fmt(monthly)}/month clears it in 12 months.`; } else if (savings < 5000) { html = lang === 'bn' ? '⚠️ সেভিংস কম! খরচ কমান।' : '⚠️ Low savings! Reduce expenses.'; } else if (savings < 10000) { html = lang === 'bn' ? '📈 সেভিংস ভালো, আরও বাড়ান।' : '📈 Good savings, can improve.'; } else { html = lang === 'bn' ? '🎉 চমৎকার! বিনিয়োগের সময়।' : '🎉 Excellent! Time to invest.'; } document.getElementById('aiText').innerHTML = html; }
+function updateUI() { let totalExp = expenses.reduce((s, e) => s + e.amt, 0); let totalLoan = loans.reduce((s, l) => s + l.remaining, 0); let savings = income - totalExp; document.getElementById('totalIncome').innerHTML = fmt(income); document.getElementById('totalExpense').innerHTML = fmt(totalExp); document.getElementById('totalSavings').innerHTML = fmt(savings); document.getElementById('totalLoan').innerHTML = fmt(totalLoan); document.getElementById('incomeLabel').innerHTML = T[lang].income; document.getElementById('expenseLabel').innerHTML = T[lang].expense; document.getElementById('savingsLabel').innerHTML = T[lang].savings; document.getElementById('loanLabel').innerHTML = T[lang].loan; document.getElementById('expenseTitle').innerHTML = T[lang].expenseTitle; document.getElementById('loanTitle').innerHTML = T[lang].loanTitle; document.getElementById('addExpenseBtn').innerHTML = T[lang].addExpenseBtn; document.getElementById('addLoanBtn').innerHTML = T[lang].addLoanBtn; document.getElementById('recentTitle').innerHTML = T[lang].recent; document.getElementById('chartTitle').innerHTML = T[lang].chart; document.getElementById('aiTitle').innerHTML = T[lang].aiTitle; document.getElementById('stmtTitle').innerHTML = T[lang].stmtTitle; document.getElementById('updateBtn').innerHTML = T[lang].updateBtn; document.getElementById('editIncome').placeholder = T[lang].incPlaceholder; document.getElementById('printBtn').innerHTML = lang === 'bn' ? '🖨️ প্রিন্ট' : '🖨️ Print'; let expHtml = expenses.length ? expenses.slice(0,20).map(e => `<div class="expense-item"><div>${e.desc}<br><span style="font-size:10px;color:var(--text-dim)">${T[lang].catNames[CATS.indexOf(e.cat)]} | ${fmtDate(e.date)}</span></div><div class="expense-amount">${fmt(e.amt)}</div></div>`).join('') : `<div class="empty-state">${T[lang].noExp}</div>`; document.getElementById('expenseList').innerHTML = expHtml; let loanHtml = loans.length ? loans.map(l => { let pctPaid = ((l.amt - l.remaining) / l.amt * 100).toFixed(0); return `<div class="loan-item"><div><strong>${l.name}</strong> <span style="font-size:11px;color:var(--text-dim)">${T[lang].typeNames[l.type]}</span><div class="progress-bar"><div class="progress-fill" style="width:${pctPaid}%"></div></div><div>${T[lang].paid}: ${fmt(l.amt - l.remaining)} | ${T[lang].rem}: <span class="loan-remaining">${fmt(l.remaining)}</span></div><div class="loan-actions"><input class="loan-pay-input" type="number" id="pay_${l.id}" placeholder="${T[lang].payNow}"><button class="btn-sm btn-emerald" onclick="makePayment(${l.id})">${T[lang].payNow}</button><button class="btn-sm btn-rose" onclick="deleteLoan(${l.id})">${T[lang].del}</button></div></div></div>`; }).join('') : `<div class="empty-state">${T[lang].noLoan}</div>`; document.getElementById('loanList').innerHTML = loanHtml; renderChart(); renderAI(); }
+updateUI(); renderStatement();
+</script>
+</body>
+</html>
